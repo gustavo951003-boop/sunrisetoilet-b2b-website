@@ -1758,6 +1758,23 @@ p {
   line-height: 1.55;
 }
 
+.form-ad-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.form-ad-consent input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+}
+
 .contact-submit-button {
   margin-top: 22px;
 }

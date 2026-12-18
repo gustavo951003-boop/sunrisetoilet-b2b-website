@@ -98,7 +98,7 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html: `
-              window.gtag_report_conversion = function(url) {
+              window.gtag_report_conversion = function(url, userData) {
                 var callback = function () {
                   if (typeof(url) != 'undefined') {
                     window.location = url;
@@ -108,6 +108,7 @@ export default function RootLayout({
                 if (typeof gtag === 'function') {
                   gtag('event', 'conversion', {
                     'send_to': 'AW-11142818750/ADfXCOOtxMYcEL7Xp8Ep',
+                    ...(userData ? { user_data: userData } : {}),
                     'event_callback': callback
                   });
                 } else {

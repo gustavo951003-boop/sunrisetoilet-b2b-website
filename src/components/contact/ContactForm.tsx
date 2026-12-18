@@ -5,7 +5,7 @@ import { countryOptions } from "@/data/countries";
 
 declare global {
   interface Window {
-    gtag_report_conversion?: (url?: string) => false;
+    gtag_report_conversion?: (url?: string, userData?: { email: string }) => false;
   }
 }
 
@@ -29,16 +29,20 @@ const initialValues: ContactFormValues = {
   companyWebsite: "",
 };
 
-function reportContactFormConversion() {
-  if (typeof window.gtag_report_conversion !== "function") {
-    return;
-  }
+function reportContactFormConversion(rawEmail: string) {
+  const email = rawEmail.trim().toLowerCase();
+  const userData = email ? { email } : undefined;
 
-  window.gtag_report_conversion();
+  window.gtag?.("event", "form_submit", {
+    send_to: "AW-11142818750",
+    ...(userData ? { user_data: userData } : {}),
+  });
+  window.gtag_report_conversion?.(undefined, userData);
 }
 
 export function ContactForm() {
   const [values, setValues] = useState<ContactFormValues>(initialValues);
+  const [shareEmailForAdMeasurement, setShareEmailForAdMeasurement] = useState(false);
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [isCountryMenuOpen, setIsCountryMenuOpen] = useState(false);
@@ -157,8 +161,13 @@ export function ContactForm() {
       }
 
       setStatus("success");
-      reportContactFormConversion();
+      try {
+        reportContactFormConversion(shareEmailForAdMeasurement ? values.email : "");
+      } catch {
+        // Tracking must not change the outcome of an inquiry that was already sent.
+      }
       setValues(initialValues);
+      setShareEmailForAdMeasurement(false);
     } catch (error) {
       setStatus("error");
       setErrorMessage(
@@ -309,9 +318,19 @@ export function ContactForm() {
       </div>
 
       <p className="form-privacy-note">
-        Your details are used only to respond to your inquiry and provide quotation support. Basic
+        We use your details to respond to your inquiry and provide quotation support. Basic
         technical data may be used for spam prevention.
       </p>
+
+      <label className="form-ad-consent">
+        <input
+          type="checkbox"
+          checked={shareEmailForAdMeasurement}
+          disabled={isSending}
+          onChange={(event) => setShareEmailForAdMeasurement(event.target.checked)}
+        />
+        <span>I agree to share my email with Google Ads to measure ad performance (optional).</span>
+      </label>
 
       <button className="button button-primary contact-submit-button" type="submit" disabled={isSending}>
         {isSending ? "Sending..." : "Request Factory Quote"}
