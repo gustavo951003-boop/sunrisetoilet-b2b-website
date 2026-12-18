@@ -1,15 +1,8 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { GoogleAnalyticsPageView } from "@/components/site/GoogleAnalyticsPageView";
 import "./globals.css";
-
-const googleAdsId = "AW-11142818750";
-const ga4MeasurementId = "G-PE774SH1Q5";
-const googleAdsContactConversionId = "AW-11142818750/ADfXCOOtxMYcEL7Xp8Ep";
-const googleAdsEmailClickConversionId = "AW-11142818750/a8qYCPT03tAcEL7Xp8Ep";
-const googleAdsWhatsAppClickConversionId = "AW-11142818750/KqgoCJuH39AcEL7Xp8Ep";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sunrisetoilet.com"),
@@ -70,19 +63,34 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        {/* eslint-disable-next-line @next/next/next-script-for-ga -- Render the Google Ads snippet directly in the initial HTML. */}
+        <script async src="https://www.googletagmanager.com/gtag/js?id=AW-11142818750" />
         <script
           dangerouslySetInnerHTML={{
             __html: `
-              window.addEventListener("load", function () {
-                document.querySelectorAll('a[href*="mailto"]').forEach(function (link) {
-                  link.addEventListener("click", function () {
-                    if (typeof gtag === "function") {
-                      gtag("event", "conversion", {
-                        'send_to': "${googleAdsEmailClickConversionId}",
-                      });
-                    }
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'AW-11142818750');
+`,
+          }}
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              document.addEventListener("click", function (event) {
+                if (!(event.target instanceof Element)) return;
+
+                if (event.target.closest('a[href*="mailto"]')) {
+                  gtag("event", "conversion", {
+                    send_to: "AW-11142818750/a8qYCPT03tAcEL7Xp8Ep",
                   });
-                });
+                } else if (event.target.closest('a[href*="wa.me"]')) {
+                  gtag("event", "conversion", {
+                    send_to: "AW-11142818750/KqgoCJuH39AcEL7Xp8Ep",
+                  });
+                }
               });
             `,
           }}
@@ -90,59 +98,32 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html: `
-              window.addEventListener("load", function () {
-                document.querySelectorAll('a[href*="wa.me"]').forEach(function (link) {
-                  link.addEventListener("click", function () {
-                    if (typeof gtag === "function") {
-                      gtag("event", "conversion", {
-                        'send_to': "${googleAdsWhatsAppClickConversionId}",
-                      });
-                    }
+              window.gtag_report_conversion = function(url) {
+                var callback = function () {
+                  if (typeof(url) != 'undefined') {
+                    window.location = url;
+                  }
+                };
+
+                if (typeof gtag === 'function') {
+                  gtag('event', 'conversion', {
+                    'send_to': 'AW-11142818750/ADfXCOOtxMYcEL7Xp8Ep',
+                    'event_callback': callback
                   });
-                });
-              });
+                } else {
+                  callback();
+                }
+
+                return false;
+              };
+
+              gtag('config', 'G-PE774SH1Q5', { send_page_view: false });
             `,
           }}
         />
       </head>
       <body>
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=${googleAdsId}`}
-          strategy="lazyOnload"
-        />
-        <Script id="google-ads-tag" strategy="lazyOnload">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            window.gtag = gtag;
-            gtag('js', new Date());
-            gtag('config', '${googleAdsId}');
-            gtag('config', '${ga4MeasurementId}', { send_page_view: false });
-          `}
-        </Script>
         <GoogleAnalyticsPageView />
-        <Script id="google-ads-contact-conversion" strategy="lazyOnload">
-          {`
-            window.gtag_report_conversion = function(url) {
-              var callback = function () {
-                if (typeof(url) != 'undefined') {
-                  window.location = url;
-                }
-              };
-
-              if (typeof gtag === 'function') {
-                gtag('event', 'conversion', {
-                  'send_to': '${googleAdsContactConversionId}',
-                  'event_callback': callback
-                });
-              } else {
-                callback();
-              }
-
-              return false;
-            };
-          `}
-        </Script>
         {children}
         <Analytics />
         <SpeedInsights />
